@@ -1,0 +1,39 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "4000:4000"
+    networks:
+      - app-network
+
+  user-card-builder:
+    build: ./user-card
+    image: user-card-dist:latest
+    volumes:
+      - user-card-dist:/app/dist
+    networks:
+      - app-network
+
+  dashboard:
+    build:
+      context: ./dashboard
+      args:
+        - USER_CARD_DIST=/user-card-dist
+    depends_on:
+      - user-card-builder
+      - api
+    ports:
+      - "3000:80"
+    volumes:
+      - user-card-dist:/user-card-dist:ro
+    networks:
+      - app-network
+    environment:
+      - REACT_APP_API_URL=http://api:4000
+
+volumes:
+  user-card-dist:
+
+networks:
+  app-network:
+    driver: bridge
